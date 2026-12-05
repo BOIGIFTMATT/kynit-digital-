@@ -6,8 +6,12 @@
 body{background:#0a0a0a;color:#fff;font-family:Arial;margin:0;}
 nav{background:#000; padding:20px; text-align:center; border-bottom:2px solid #FFD700;}
 nav a{color:#FFD700; text-decoration:none; margin:0 15px; font-weight:bold;}
-h1{color:#FFD700;font-size:3rem;text-align:center;padding-top:100px;}
-.btn{display:block;width:200px;margin:30px auto;padding:18px;background:#FFD700;color:#000;text-decoration:none;border-radius:10px;font-weight:bold;text-align:center;}
+h1{color:#FFD700;font-size:3rem;text-align:center;padding-top:60px;}
+.btn{display:block;width:200px;margin:30px auto;padding:18px;background:#25D366;color:#fff;text-align:center;text-decoration:none;border-radius:8px;font-weight:bold;}
+form{max-width:500px;margin:30px auto;padding:0 20px;}
+input,textarea{width:100%;padding:14px;margin:8px 0;border-radius:8px;border:none;box-sizing:border-box;}
+button{background:#FFD700;color:#000;padding:14px 24px;border:none;border-radius:8px;font-weight:bold;width:100%;cursor:pointer;}
+#form-status{text-align:center;margin-top:10px;}
 </style>
 </head>
 <body>
@@ -19,5 +23,46 @@ h1{color:#FFD700;font-size:3rem;text-align:center;padding-top:100px;}
 </nav>
 <h1>LET'S WORK TOGETHER</h1>
 <a href="https://wa.me/2348136473995" class="btn">Chat on WhatsApp</a>
+
+<form id="contact-form">
+<input id="name" placeholder="Your name" required />
+<input id="email" type="email" placeholder="Your email" required />
+<textarea id="message" placeholder="Your message" required style="height:120px;"></textarea>
+<button type="submit">Send Message</button>
+</form>
+<p id="form-status"></p>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getFirestore, collection, addDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "PASTE_YOUR_APIKEY",
+  authDomain: "kynit-digital-7cf38.firebaseapp.com",
+  projectId: "kynit-digital-7cf38",
+  storageBucket: "kynit-digital-7cf38.firebasestorage.app",
+  messagingSenderId: "PASTE_YOURS",
+  appId: "PASTE_YOURS"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+
+document.getElementById("contact-form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  try {
+    await addDoc(collection(db, "contacts"), {
+      name: document.getElementById("name").value,
+      email: document.getElementById("email").value,
+      message: document.getElementById("message").value,
+      createdAt: new Date()
+    });
+    document.getElementById("form-status").textContent = "Message sent! We go reply soon.";
+    e.target.reset();
+  } catch (err) {
+    document.getElementById("form-status").textContent = "Error: " + err.message;
+  }
+});
+</script>
 </body>
 </html>
